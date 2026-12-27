@@ -123,6 +123,14 @@ public class LogicTest {
         assertEquals("Icy roads", sky(1, 61, 5000, 5, new double[] {0.5, 0, 0, 0, 0}, CALM).alert);
         assertEquals("Snow soon", sky(-1, 3, 5000, 5, new double[] {0, 0, 1, 1, 1}, CALM).alert);
     }
+    @Test public void cngStaysInKg() {
+        try {
+            assertEquals("kg", Logic.volumeUnit(true)); assertEquals("L", Logic.volumeUnit(false)); assertEquals("km per kg", Logic.economyUnit(true)); assertEquals(26, Logic.economy(26, true), 1e-9);
+            Logic.units = Logic.US;
+            assertEquals(6, Logic.volume(6, true), 1e-9); assertEquals("miles per kg", Logic.economyUnit(true)); assertEquals(16.2, Logic.economy(26, true), .05);
+            assertEquals("gal", Logic.volumeUnit(false)); assertEquals(35.3, Logic.economy(15, false), .05);
+        } finally { Logic.units = Logic.METRIC; }
+    }
     @Test public void units() {
         try {
             assertEquals(Logic.US, Logic.unitsFor("US")); assertEquals(Logic.UK, Logic.unitsFor("GB")); assertEquals(Logic.METRIC, Logic.unitsFor("IN"));

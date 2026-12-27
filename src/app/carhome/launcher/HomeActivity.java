@@ -349,7 +349,7 @@ public class HomeActivity extends Activity {
         gauge = put(car, new Gauge(this, p, figures, bold, CarArt.chosen(this), g * grid.scale), (w - gw) / 2, top, gw, gh);
         button(car, "Choose your car", 0, 0, w, top + up, this::openCar);
         FrameLayout level = button(car, "Fuel left", 0, top + up, w, 130, () -> {
-            if (!fuelLog) openCar(); else if (fuel.has("litres_left")) nearby("fuel station"); else openFuel("refuel");
+            if (!fuelLog) openCar(); else if (fuel.has("litres_left")) nearby(fuel.cng() ? "CNG station" : "fuel station"); else openFuel("refuel");
         });
         range = text(level, "", 0, 16, w, 84, 72, figures, p.ink, Gravity.CENTER);
         rangeText = text(level, "", 0, 100, w, 29, 24, medium, p.ink, Gravity.CENTER);
@@ -520,19 +520,20 @@ public class HomeActivity extends Activity {
         if (fuelLog) {
             since = fuel.has("as_of") ? DriveService.log(this).since(fuel.time("as_of")) : 0;
             double litres = fuel.litres(since);
+            boolean cng = fuel.cng();
             boolean known = !Double.isNaN(litres);
             double km = known ? litres * kmpl : 0;
-            boolean low = known && (kmpl > 0 ? km < 60 : litres < 5);
+            boolean low = known && (kmpl > 0 ? km < 60 : litres < (cng ? 2 : 5));
             gauge.level(known ? Math.round(litres / fuel.tank() * 200) / 200.0 : 0, low, true);
-            set(range, !known ? "--" : kmpl > 0 ? Math.round(Logic.dist(km)) + " " + Logic.distUnit() : Math.round(Logic.volume(litres)) + " " + Logic.volumeUnit());
+            set(range, !known ? "--" : kmpl > 0 ? Math.round(Logic.dist(km)) + " " + Logic.distUnit() : Math.round(Logic.volume(litres, cng)) + " " + Logic.volumeUnit(cng));
             range.setTextColor(low ? p.warn : p.ink);
-            set(rangeText, !known ? "Tap to add a refuel" : low ? "Low fuel, tap to find a station" : fuel.num("litres_known") == 0 ? "or more of fuel left" : "of fuel left");
+            set(rangeText, !known ? "Tap to add a refuel" : low ? (cng ? "Low CNG" : "Low fuel") + ", tap to find a station" : (fuel.num("litres_known") == 0 ? "or more of " : "of ") + (cng ? "CNG left" : "fuel left"));
             if (t.mode != Logic.Trip.READY) {
-                stats(tripKm, "this trip", minutes, "time", kmpl > 0 ? figure(Logic.volume(t.km / kmpl), 1) + " " + Logic.volumeUnit() : "--", "fuel used");
+                stats(tripKm, "this trip", minutes, "time", kmpl > 0 ? figure(Logic.volume(t.km / kmpl, cng), 1) + " " + Logic.volumeUnit(cng) : "--", cng ? "CNG used" : "fuel used");
             } else {
                 boolean service = fuel.has("service_km_left");
                 double left = fuel.num("service_km_left") - since;
-                stats(kmpl > 0 ? figure(Logic.economy(kmpl), 1) : "--", Logic.economyUnit(),
+                stats(kmpl > 0 ? figure(Logic.economy(kmpl, cng), 1) : "--", Logic.economyUnit(cng),
                     fuel.has("month_fuel") ? Logic.money(fuel.text("currency"), fuel.num("month_fuel")) : "--", "this month",
                     service ? Math.abs(Math.round(Logic.dist(left))) + " " + Logic.distUnit() : "--", service && left < 0 ? "service late" : "to service");
             }
@@ -931,7 +932,7 @@ public class HomeActivity extends Activity {
         setting(list, Auto.NAME, "Maps, music and calls from an Android phone", Auto.on(this) ? "On" : "Set up", this::openAuto);
         int shape = Store.prefs(this).getInt("car shape", 0);
         setting(list, "Your car", "Shape and colour, or your own picture", shape < 0 ? "Your picture" : CarArt.COLOUR[Store.prefs(this).getInt("car colour", 1)] + " " + CarArt.SHAPE[shape].toLowerCase(Locale.ROOT).replace("suv", "SUV"), this::openCar);
-        setting(list, "Units", "Fuel log itself always uses km and litres", Logic.UNITS[Logic.units], () -> {
+        setting(list, "Units", "Fuel log itself always uses km, litres and kg", Logic.UNITS[Logic.units], () -> {
             Logic.units = (Logic.units + 1) % Logic.UNITS.length;
             Store.prefs(this).edit().putInt("units", Logic.units).remove("limit").apply();
             weather = Weather.saved(this);

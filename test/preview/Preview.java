@@ -36,6 +36,8 @@ public class Preview {
         Auto.on = Auto.here = Auto.live = Install.busy = Install.newest = false; Install.percent = -1; Install.app = ""; Auto.app = Auto.APP;
     }
 
+    static void cng(double kg) { Fuel.m.put("fuel_unit", "kg"); Fuel.m.put("litres_left", kg); Fuel.m.put("tank_litres", 9.0); Fuel.m.put("kmpl", 26.4); }
+
     static void weather(double temp, int code, double see, int aqi, boolean india) {
         Weather w = new Weather();
         w.at = System.currentTimeMillis();
@@ -146,6 +148,9 @@ public class Preview {
         base(); Context.P.m.put("light", true); Context.P.m.put("car colour", 5); shot("light", 1280, 660);
         base(); drive(46, 12.3); shot("driving", 1280, 660);
         base(); Fuel.here = false; Context.P.m.put("light", true); Context.P.m.put("car shape", 1); Context.P.m.put("car colour", 4); shot("no-fuel-log", 1280, 660);
+        base(); cng(6.4); shot("cng", 1280, 660);
+        base(); cng(6.4); Fuel.m.put("litres_known", 0); shot("cng-upright", 720, 1280);
+        base(); cng(1.5); Context.P.m.put("units", Logic.US); shot("cng-low-miles", 1024, 600);
         base(); Context.P.m.put("units", Logic.US); Fuel.m.put("litres_left", 3.0); weather(-3, 73, 5000, 250, false); Context.P.m.put("car shape", 2); shot("miles-low-snow", 1280, 660);
         base(); weather(9, 45, 150, 350, true); Fuel.m.put("currency", "₹"); Fuel.m.put("month_fuel", 123456.0); shot("india-fog", 1280, 660);
         base(); weather(9, 0, 5000, 90, true); shot("india-satisfactory", 1280, 660);

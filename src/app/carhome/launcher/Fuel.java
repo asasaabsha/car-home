@@ -43,9 +43,11 @@ final class Fuel {
     long time(String k) { return (long) o.optDouble(k, 0); }
     String text(String k) { return o.optString(k, ""); }
     double kmpl() { return has("kmpl") ? num("kmpl") : 0; }
-    double tank() { return has("tank_litres") && num("tank_litres") > 0 ? num("tank_litres") : 40; }
+    double tank() { return has("tank_litres") && num("tank_litres") > 0 ? num("tank_litres") : cng() ? 9 : 40; }
+    /** The figures are about CNG, so every "litre" is a kilogram. A Fuel Log from before 1.3 doesn't say. */
+    boolean cng() { return text("fuel_unit").equals("kg"); }
 
-    /** Litres now: what FuelLog knew, less what the car has used since. NaN when nothing is logged yet. */
+    /** Litres (kg of CNG) now: what FuelLog knew, less what the car has used since. NaN when nothing is logged yet. */
     double litres(double kmSince) {
         if (!has("litres_left")) return Double.NaN;
         return Math.max(0, num("litres_left") - (kmpl() > 0 ? kmSince / kmpl() : 0));

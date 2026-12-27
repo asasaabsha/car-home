@@ -67,6 +67,11 @@ final class Logic {
     static String distUnit() { return units == METRIC ? "km" : "mi"; }
     static String speedUnit() { return units == METRIC ? "km/h" : "mph"; }
     static String deg(double celsius) { return Math.round(units == US ? celsius * 9 / 5 + 32 : celsius) + "°"; }
+    // CNG is sold by the kilogram everywhere, so with kg only the distance follows the units.
+    static double volume(double amount, boolean cng) { return cng ? amount : volume(amount); }
+    static String volumeUnit(boolean cng) { return cng ? "kg" : volumeUnit(); }
+    static double economy(double kmpl, boolean cng) { return cng ? dist(kmpl) : economy(kmpl); }
+    static String economyUnit(boolean cng) { return !cng ? economyUnit() : units == METRIC ? "km per kg" : "miles per kg"; }
     static double volume(double litres) { return units == METRIC ? litres : litres / (units == US ? 3.785411784 : 4.54609); }
     static String volumeUnit() { return units == METRIC ? "L" : "gal"; }
     static double economy(double kmpl) { return units == METRIC ? kmpl : dist(kmpl) * (units == US ? 3.785411784 : 4.54609); }
